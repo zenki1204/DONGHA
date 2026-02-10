@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Điểm Danh GPS</title>
+</head>
+<body style="font-family: Arial; text-align: center; padding: 50px;">
+    <h2>📍 ĐIỂM DANH GPS</h2>
+    <input type="text" id="name" placeholder="Nhập họ tên..." style="padding: 10px; width: 250px;"><br><br>
+    <button id="btn" style="padding: 10px 20px; background: #0078d4; color: white; border: none; cursor: pointer;">GỬI VỊ TRÍ</button>
+    <p id="status"></p>
+
+    <script>
+        document.getElementById('btn').onclick = function() {
+            const name = document.getElementById('name').value;
+            const status = document.getElementById('status');
+            if(!name) return alert("Nhập tên!");
+
+            status.innerText = "⏳ Đang gửi...";
+
+            navigator.geolocation.getCurrentPosition((pos) => {
+                const loc = pos.coords.latitude + "," + pos.coords.longitude;
+                const url = "https://defaulta27b01cfd03e440ba8c44201fbd9fa.c4.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/567a2c59178f46f9979b2ed0b4e476b7/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=Rhlfc-p3-mQf8DG1OegnvZSMU40dJYMTUsuuPCXFvUQ";
+
+                fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ "name": name, "location": loc })
+                })
+                .then(res => {
+                    if(res.ok) status.innerText = "✅ THÀNH CÔNG! Đã lưu vào Excel.";
+                    else status.innerText = "❌ LỖI: Server từ chối.";
+                })
+                .catch(err => status.innerText = "❌ LỖI KẾT NỐI.");
+            });
+        }
+    </script>
+</body>
+</html>
